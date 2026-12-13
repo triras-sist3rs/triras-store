@@ -1,6 +1,52 @@
-const IMG_YOMARI = 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Yomari.jpg/800px-Yomari.jpg';
-const IMG_ACHAR = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Nepali_Achar.jpg/800px-Nepali_Achar.jpg';
-const IMG_MASALA = 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Spices_in_an_Indian_market.jpg/800px-Spices_in_an_Indian_market.jpg';
+function buildArtwork(type, bgStart, bgEnd, accent, badgeText) {
+  const safeBadge = String(badgeText).replace(/[<>&"]/g, '');
+  let illustration = '';
+
+  if (type === 'yomari') {
+    illustration = `
+      <ellipse cx="300" cy="265" rx="165" ry="26" fill="#2B1E1A" fill-opacity="0.14"/>
+      <ellipse cx="300" cy="248" rx="145" ry="22" fill="#FFFFFF" fill-opacity="0.72"/>
+      <path d="M185 232 C195 162, 265 135, 315 135 C375 135, 425 185, 415 234 C365 244, 235 244, 185 232 Z" fill="#FFFDF9" stroke="#D8C8B4" stroke-width="3"/>
+      <path d="M235 162 C255 152, 285 150, 305 153" fill="none" stroke="${accent}" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 8"/>
+      <circle cx="255" cy="198" r="14" fill="${accent}" fill-opacity="0.25"/>
+      <circle cx="332" cy="192" r="18" fill="${accent}" fill-opacity="0.22"/>
+    `;
+  } else if (type === 'achar') {
+    illustration = `
+      <ellipse cx="300" cy="308" rx="115" ry="18" fill="#2B1E1A" fill-opacity="0.14"/>
+      <rect x="218" y="132" width="164" height="168" rx="26" fill="#FFFFFF" fill-opacity="0.82" stroke="#D5C4B0" stroke-width="3"/>
+      <rect x="228" y="168" width="144" height="122" rx="18" fill="${accent}" fill-opacity="0.78"/>
+      <rect x="208" y="106" width="184" height="32" rx="10" fill="#9E3B24"/>
+      <circle cx="268" cy="222" r="18" fill="#FFF7EC" fill-opacity="0.45"/>
+      <circle cx="322" cy="204" r="13" fill="#FFF7EC" fill-opacity="0.5"/>
+      <circle cx="312" cy="248" r="15" fill="#7A2B18" fill-opacity="0.35"/>
+    `;
+  } else {
+    illustration = `
+      <ellipse cx="300" cy="275" rx="145" ry="22" fill="#2B1E1A" fill-opacity="0.14"/>
+      <path d="M180 210 C180 272, 232 292, 300 292 C368 292, 420 272, 420 210 Z" fill="${accent}"/>
+      <ellipse cx="300" cy="210" rx="120" ry="24" fill="#B85D19"/>
+      <circle cx="255" cy="208" r="11" fill="#D98A2B"/>
+      <circle cx="305" cy="214" r="13" fill="#7A2B18"/>
+      <circle cx="348" cy="206" r="10" fill="#E6A93A"/>
+    `;
+  }
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${bgStart}"/>
+        <stop offset="100%" stop-color="${bgEnd}"/>
+      </linearGradient>
+    </defs>
+    <rect width="600" height="400" fill="url(#bg)"/>
+    ${illustration}
+    <rect x="195" y="336" width="210" height="30" rx="15" fill="#2B1E1A" fill-opacity="0.72"/>
+    <text x="300" y="356" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" letter-spacing="1.5" fill="#FAF6F0">${safeBadge}</text>
+  </svg>`;
+
+  return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+}
 
 const PRODUCTS = [
   {
@@ -9,7 +55,7 @@ const PRODUCTS = [
     name: 'Chaku & Khuwa Yomari',
     unit: 'Set of 4 pcs',
     price: 320,
-    image: IMG_YOMARI,
+    image: buildArtwork('yomari', '#FBF2E6', '#EAD2B5', '#9E3B24', 'CHAKU & KHUWA'),
     desc: 'Steamed rice-flour dumplings filled with melted chaku, sesame, and khuwa.'
   },
   {
@@ -18,7 +64,7 @@ const PRODUCTS = [
     name: 'Khuwa Special Yomari',
     unit: 'Set of 4 pcs',
     price: 360,
-    image: IMG_YOMARI,
+    image: buildArtwork('yomari', '#FDF5EA', '#E9D8BE', '#D98A2B', 'KHUWA SPECIAL'),
     desc: 'Stuffed with slow-reduced creamy milk solids and subtle cardamom.'
   },
   {
@@ -27,7 +73,7 @@ const PRODUCTS = [
     name: 'Buff Achar',
     unit: '400g Jar',
     price: 650,
-    image: IMG_ACHAR,
+    image: buildArtwork('achar', '#FBECE6', '#E5B7A6', '#9E3B24', 'BUFF ACHAR'),
     desc: 'Spiced buff cured with timur, roasted mustard seeds, and mustard oil.'
   },
   {
@@ -36,7 +82,7 @@ const PRODUCTS = [
     name: 'Chicken Achar',
     unit: '400g Jar',
     price: 600,
-    image: IMG_ACHAR,
+    image: buildArtwork('achar', '#FCF0E6', '#E8C5A7', '#C2592B', 'CHICKEN ACHAR'),
     desc: 'Marinated chicken slow-cooked with traditional spices and tangy seasoning.'
   },
   {
@@ -45,7 +91,7 @@ const PRODUCTS = [
     name: 'Dalley Ko Achar',
     unit: '350g Jar',
     price: 420,
-    image: IMG_ACHAR,
+    image: buildArtwork('achar', '#FDEAE6', '#E6A497', '#B8291E', 'DALLEY CHILLI'),
     desc: 'Red round chillies blended with garlic, ginger, and roasted spices.'
   },
   {
@@ -54,7 +100,7 @@ const PRODUCTS = [
     name: 'Mixed Veg Achar',
     unit: '400g Jar',
     price: 380,
-    image: IMG_ACHAR,
+    image: buildArtwork('achar', '#F7F1E1', '#DCD1AE', '#8A7A2E', 'MIXED VEG'),
     desc: 'Seasonal vegetables pickled with cured spices and sesame paste.'
   },
   {
@@ -63,7 +109,7 @@ const PRODUCTS = [
     name: 'Methi Achar',
     unit: '350g Jar',
     price: 360,
-    image: IMG_ACHAR,
+    image: buildArtwork('achar', '#FAF2E1', '#E2C996', '#B57B1C', 'METHI SPECIAL'),
     desc: 'Toasted fenugreek relish balanced with tangy notes and warm spices.'
   },
   {
@@ -72,21 +118,12 @@ const PRODUCTS = [
     name: 'Newari Choila & Garam Masala',
     unit: '200g Pack',
     price: 280,
-    image: IMG_MASALA,
+    image: buildArtwork('masala', '#F8ECE0', '#DFC09C', '#9E3B24', 'HOUSE MASALA'),
     desc: 'Small-batch roasted and ground whole spices for home cooking.'
   }
 ];
 
 let cart = [];
-
-function createFallbackDataUrl(label) {
-  const safeLabel = String(label).replace(/[<>&"]/g, '');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420">
-    <rect width="600" height="420" fill="#EFE4D6"/>
-    <text x="300" y="215" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#2B1E1A">${safeLabel}</text>
-  </svg>`;
-  return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
-}
 
 function renderProducts(filter = 'all') {
   const grid = document.getElementById('productGrid');
@@ -94,38 +131,22 @@ function renderProducts(filter = 'all') {
     ? PRODUCTS
     : PRODUCTS.filter((item) => item.category === filter);
 
-  grid.innerHTML = filtered.map((item) => {
-    const fallback = createFallbackDataUrl(item.name);
-    return `
-      <article class="card">
-        <div class="card-media">
-          <span class="card-tag">${item.category}</span>
-          <img
-            src="${item.image}"
-            alt="${item.name}"
-            loading="lazy"
-            data-fallback="${fallback}"
-          />
+  grid.innerHTML = filtered.map((item) => `
+    <article class="card">
+      <div class="card-media">
+        <span class="card-tag">${item.category}</span>
+        <img src="${item.image}" alt="${item.name}" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <h3 class="card-title">${item.name}</h3>
+        <p class="card-desc">${item.desc}</p>
+        <div class="card-footer">
+          <div class="price">Rs. ${item.price} <span>/ ${item.unit}</span></div>
+          <button class="btn btn-primary add-to-cart-btn" data-id="${item.id}" type="button">+ Add</button>
         </div>
-        <div class="card-body">
-          <h3 class="card-title">${item.name}</h3>
-          <p class="card-desc">${item.desc}</p>
-          <div class="card-footer">
-            <div class="price">Rs. ${item.price} <span>/ ${item.unit}</span></div>
-            <button class="btn btn-primary add-to-cart-btn" data-id="${item.id}" type="button">+ Add</button>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join('');
-
-  grid.querySelectorAll('img').forEach((img) => {
-    img.addEventListener('error', () => {
-      if (img.dataset.fallback && img.src !== img.dataset.fallback) {
-        img.src = img.dataset.fallback;
-      }
-    });
-  });
+      </div>
+    </article>
+  `).join('');
 
   grid.querySelectorAll('.add-to-cart-btn').forEach((btn) => {
     btn.addEventListener('click', () => addToCart(btn.dataset.id));

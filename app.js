@@ -1,6 +1,6 @@
-const IMG_YOMARI = 'https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcTPgqmRtPHRdiWe8_bA7Fq2ERrIxEKP9x_nOXs-m0pZitAw98-pfiwg6dfnwkyJpZ5uhy2fET7AIu5ieoA';
-const IMG_ACHAR = 'https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcRkkR0OGof72v9zUESaYfMOBA71u_1vnVqPjlpgY9KuBEfKPRDMCf4CI2Xf-fwNMNcFUIEr62ey1R_ANUw';
-const IMG_MASALA = 'https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcQpAx3pcKa8VXnJUvu65XH9sD060NsPY159gEwZXz4QURiDW3a9wJdfXtC-jmWWDeWVuxWZVrg7XqFJVZo';
+const IMG_YOMARI = 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Yomari.jpg/800px-Yomari.jpg';
+const IMG_ACHAR = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Nepali_Achar.jpg/800px-Nepali_Achar.jpg';
+const IMG_MASALA = 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Spices_in_an_Indian_market.jpg/800px-Spices_in_an_Indian_market.jpg';
 
 const PRODUCTS = [
   {

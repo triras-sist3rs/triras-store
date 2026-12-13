@@ -121,7 +121,7 @@
     .hero {
       max-width: 1140px;
       margin: 0 auto;
-      padding: 4rem 1.5rem 3rem;
+      padding: 3.5rem 1.5rem 2.5rem;
       text-align: center;
     }
 
@@ -159,7 +159,7 @@
       justify-content: center;
       flex-wrap: wrap;
       gap: 0.6rem;
-      margin-bottom: 2.5rem;
+      margin-bottom: 2rem;
     }
 
     .filter-btn {
@@ -209,21 +209,32 @@
       transform: translateY(-4px);
     }
 
-    .card-img {
-      height: 185px;
+    .card-media {
+      height: 210px;
+      width: 100%;
       background: linear-gradient(135deg, #F3E7D9 0%, #E7D2BC 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 3.2rem;
       position: relative;
+      overflow: hidden;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .card:hover .card-media img {
+      transform: scale(1.04);
     }
 
     .card-tag {
       position: absolute;
       top: 12px;
       left: 12px;
-      background: rgba(255, 255, 255, 0.92);
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.94);
       color: var(--espresso);
       font-size: 0.72rem;
       font-weight: 600;
@@ -325,7 +336,7 @@
       color: var(--muted);
     }
 
-    .form-group input, .form-group textarea {
+    .form-group input {
       width: 100%;
       padding: 0.65rem 0.85rem;
       border: 1px solid var(--border);
@@ -471,16 +482,34 @@
   </div>
 
   <script>
-    // Placeholder products (will be replaced by Google Sheets API fetch later)
+    // Each image points to ./images/<filename>.jpg inside your GitHub repo.
+    // Until you upload your real photos, the fallbackSVG generates an artistic illustrated food card automatically.
+    function makeFallbackImage(title, accentColor) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#F6ECE0"/>
+              <stop offset="100%" stop-color="${accentColor}"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="420" fill="url(#g)"/>
+          <circle cx="300" cy="185" r="78" fill="#FFFFFF" fill-opacity="0.65"/>
+          <text x="300" y="195" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="bold" fill="#2B1E1A">${title}</text>
+          <text x="300" y="305" text-anchor="middle" font-family="sans-serif" font-size="13" letter-spacing="2" fill="#6B5B54">UPLOAD PHOTO TO /images/</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
     const PRODUCTS = [
-      { id: 'YOM-01', category: 'Yomari', name: 'Chaku & Khuwa Yomari', unit: 'Set of 4 pcs', price: 320, icon: '🥟', desc: 'Soft steamed rice-flour dumplings filled with melted chaku, roasted sesame, and rich khuwa.' },
-      { id: 'YOM-02', category: 'Yomari', name: 'Khuwa Special Yomari', unit: 'Set of 4 pcs', price: 360, icon: '🥟', desc: 'Generously stuffed with slow-reduced creamy milk solids and subtle cardamom.' },
-      { id: 'ACH-01', category: 'Achar', name: 'Buff Achar', unit: '400g Jar', price: 650, icon: '🫙', desc: 'Tender spiced buff cured in aromatic Timur, roasted mustard seeds, and pure mustard oil.' },
-      { id: 'ACH-02', category: 'Achar', name: 'Chicken Achar', unit: '400g Jar', price: 600, icon: '🫙', desc: 'Boneless marinated chicken slow-cooked with traditional Newari spices and tangy notes.' },
-      { id: 'ACH-03', category: 'Achar', name: 'Dalley Ko Achar', unit: '350g Jar', price: 420, icon: '🌶️', desc: 'Fiery red round chillies blended with garlic, ginger, and roasted spices.' },
-      { id: 'ACH-04', category: 'Achar', name: 'Mixed Veg Achar', unit: '400g Jar', price: 380, icon: '🫙', desc: 'Crunchy seasonal vegetables pickled in sun-matured spices and sesame paste.' },
-      { id: 'ACH-05', category: 'Achar', name: 'Methi Achar', unit: '350g Jar', price: 360, icon: '🫙', desc: 'Savory toasted fenugreek relish balanced with tangy lapsi and warm spices.' },
-      { id: 'MAS-01', category: 'Masala', name: 'Newari Choila & Garam Masala', unit: '200g Pack', price: 280, icon: '🌿', desc: 'Small-batch roasted and stone-ground whole spices for authentic home cooking.' }
+      { id: 'YOM-01', category: 'Yomari', name: 'Chaku & Khuwa Yomari', unit: 'Set of 4 pcs', price: 320, image: './images/yomari-chaku.jpg', accent: '#E4C5A8', desc: 'Soft steamed rice-flour dumplings filled with melted chaku, roasted sesame, and rich khuwa.' },
+      { id: 'YOM-02', category: 'Yomari', name: 'Khuwa Special Yomari', unit: 'Set of 4 pcs', price: 360, image: './images/yomari-khuwa.jpg', accent: '#EAD3B7', desc: 'Generously stuffed with slow-reduced creamy milk solids and subtle cardamom.' },
+      { id: 'ACH-01', category: 'Achar', name: 'Buff Achar', unit: '400g Jar', price: 650, image: './images/achar-buff.jpg', accent: '#DFA995', desc: 'Tender spiced buff cured in aromatic Timur, roasted mustard seeds, and pure mustard oil.' },
+      { id: 'ACH-02', category: 'Achar', name: 'Chicken Achar', unit: '400g Jar', price: 600, image: './images/achar-chicken.jpg', accent: '#E5B99A', desc: 'Boneless marinated chicken slow-cooked with traditional Newari spices and tangy notes.' },
+      { id: 'ACH-03', category: 'Achar', name: 'Dalley Ko Achar', unit: '350g Jar', price: 420, image: './images/achar-dalley.jpg', accent: '#E39B8B', desc: 'Fiery red round chillies blended with garlic, ginger, and roasted spices.' },
+      { id: 'ACH-04', category: 'Achar', name: 'Mixed Veg Achar', unit: '400g Jar', price: 380, image: './images/achar-mixed.jpg', accent: '#D8C79E', desc: 'Crunchy seasonal vegetables pickled in sun-matured spices and sesame paste.' },
+      { id: 'ACH-05', category: 'Achar', name: 'Methi Achar', unit: '350g Jar', price: 360, image: './images/achar-methi.jpg', accent: '#DFC394', desc: 'Savory toasted fenugreek relish balanced with tangy lapsi and warm spices.' },
+      { id: 'MAS-01', category: 'Masala', name: 'Newari Choila & Garam Masala', unit: '200g Pack', price: 280, image: './images/masala-mix.jpg', accent: '#D7B28C', desc: 'Small-batch roasted and stone-ground whole spices for authentic home cooking.' }
     ];
 
     let cart = [];
@@ -489,22 +518,30 @@
       const grid = document.getElementById('productGrid');
       const filtered = filter === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.category === filter);
 
-      grid.innerHTML = filtered.map(item => `
-        <div class="card">
-          <div class="card-img">
-            <span class="card-tag">${item.category}</span>
-            <span>${item.icon}</span>
-          </div>
-          <div class="card-body">
-            <h3 class="card-title">${item.name}</h3>
-            <p class="card-desc">${item.desc}</p>
-            <div class="card-footer">
-              <div class="price">Rs. ${item.price} <span>/ ${item.unit}</span></div>
-              <button class="btn btn-primary" onclick="addToCart('${item.id}')">+ Add</button>
+      grid.innerHTML = filtered.map(item => {
+        const fallback = makeFallbackImage(item.name, item.accent);
+        return `
+          <div class="card">
+            <div class="card-media">
+              <span class="card-tag">${item.category}</span>
+              <img
+                src="${item.image}"
+                alt="${item.name}"
+                loading="lazy"
+                onerror="this.onerror=null; this.src='${fallback}';"
+              />
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">${item.name}</h3>
+              <p class="card-desc">${item.desc}</p>
+              <div class="card-footer">
+                <div class="price">Rs. ${item.price} <span>/ ${item.unit}</span></div>
+                <button class="btn btn-primary" onclick="addToCart('${item.id}')">+ Add</button>
+              </div>
             </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function filterProducts(category, btn) {
@@ -570,7 +607,7 @@
         totalAmount: cart.reduce((sum, item) => sum + item.price * item.qty, 0)
       };
       console.log('Ready to POST to Google Sheets:', orderPayload);
-      alert(`Thank you, ${orderPayload.customerName}! Your order preview (Rs. ${orderPayload.totalAmount}) is ready. Next step: connect this form to Google Sheets.`);
+      alert(`Thank you, ${orderPayload.customerName}! Your order preview (Rs. ${orderPayload.totalAmount}) is ready.`);
       cart = [];
       updateCartUI();
       closeModal('cartDrawer');
@@ -594,7 +631,6 @@
       if (e.target.id === id) closeModal(id);
     }
 
-    // Initial render
     renderProducts();
   </script>
 </body>

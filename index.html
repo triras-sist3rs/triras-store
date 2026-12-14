@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/jpeg" href="img/logo/logo.png" />
+  <link rel="icon" type="image/png" href="img/logo/logo.png" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -16,8 +16,10 @@
     <div class="nav-container">
       <a href="#" class="brand">
         <img src="img/logo/logo.png" alt="Triras Logo" class="brand-logo" />
-        <span class="brand-title">TRIRAS</span>
-        <span class="brand-sub">Three Sisters • Newari Flavours</span>
+        <div class="brand-text">
+          <span class="brand-title">TRIRAS</span>
+          <span class="brand-sub">Three Sisters • Newari Flavours</span>
+        </div>
       </a>
       <div class="nav-actions">
         <button class="btn btn-outline" id="openLoginBtn" type="button">Owner Login</button>
@@ -28,18 +30,212 @@
     </div>
   </header>
 
+  <!-- Staff Portal (Hidden until signed in) -->
+  <section class="staff-panel hidden" id="staffDashboard">
+    <div class="staff-container">
+      <div class="staff-header">
+        <div>
+          <span class="badge">Staff Portal</span>
+          <h2>Welcome, <span id="staffNameLabel">Staff</span></h2>
+        </div>
+        <div class="staff-actions">
+          <button class="btn btn-outline btn-sm" id="refreshDashboardBtn" type="button">Refresh</button>
+          <button class="btn btn-outline btn-sm" id="logoutBtn" type="button">Logout</button>
+        </div>
+      </div>
+
+      <div class="finance-grid">
+        <div class="stat-box">
+          <span>Total Sales</span>
+          <strong id="statSales">Rs. 0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Purchases &amp; Expenses</span>
+          <strong id="statExpenses">Rs. 0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Money Left (Net)</span>
+          <strong id="statNet">Rs. 0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Pending Receivable</span>
+          <strong id="statPending">Rs. 0</strong>
+        </div>
+      </div>
+
+      <div class="staff-two-col">
+        <!-- Left Card: Daily Money In / Out + Today's Transactions + Add/Edit -->
+        <div class="staff-box">
+          <div class="card-title-row">
+            <div>
+              <h3 id="financeFormTitle">Daily Money In / Out</h3>
+              <p class="staff-note" id="financeFormSub">Log today's or a previous transaction, or click Edit on any entry below.</p>
+            </div>
+            <button class="btn btn-outline btn-sm hidden" id="cancelEditTxnBtn" type="button">+ New Entry</button>
+          </div>
+
+          <form id="financeForm">
+            <input type="hidden" id="editTxnId" />
+            <div class="form-row">
+              <div class="form-group">
+                <label for="finDate">Date</label>
+                <input type="date" id="finDate" required />
+              </div>
+              <div class="form-group">
+                <label for="finPaidBy">Paid By</label>
+                <select id="finPaidBy" required>
+                  <option value="Store Cash">Store Cash</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="finType">Type</label>
+                <select id="finType" required>
+                  <option value="Purchase">Purchase (Stock / Raw)</option>
+                  <option value="Expense">Expense (Delivery / Misc)</option>
+                  <option value="Sale">Sale (Direct Cash)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="finStatus">Payment</label>
+                <select id="finStatus" required>
+                  <option value="Paid">Paid</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="finCategory">Item / Category</label>
+              <input type="text" id="finCategory" required placeholder="e.g. Chaku & Khuwa, Jars, Walk-in Sale" />
+            </div>
+            <div class="form-group">
+              <label for="finDesc">Notes</label>
+              <input type="text" id="finDesc" placeholder="Optional details" />
+            </div>
+            <div class="form-group">
+              <label for="finAmount">Amount (Rs.)</label>
+              <input type="number" id="finAmount" min="1" step="1" required placeholder="500" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="finSubmitBtn">Save Entry</button>
+          </form>
+
+          <div class="today-txns-box">
+            <h4>Today's Transactions</h4>
+            <div id="todayTransactionsList">
+              <p class="staff-note">No transactions logged for today yet.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Card: Stock & Price Management -->
+        <div class="staff-box">
+          <div class="card-title-row">
+            <div>
+              <h3>Stock &amp; Price Management</h3>
+              <p class="staff-note">Quick-update price/stock, or edit/delete products.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="openAddProductBtn" type="button">+ Add Product</button>
+          </div>
+          <div id="staffStockList"></div>
+        </div>
+      </div>
+
+      <!-- Finance & Sales Statement -->
+      <div class="staff-box staff-statement">
+        <div class="statement-header">
+          <div>
+            <h3>Transactions &amp; Sales Statement</h3>
+            <p class="staff-note">Filter daily purchases, expenses, and sales by date or staff member.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="exportExcelBtn" type="button">Export to Excel</button>
+        </div>
+
+        <div class="statement-filters">
+          <div class="form-group">
+            <label for="stmtFromDate">From Date</label>
+            <input type="date" id="stmtFromDate" />
+          </div>
+          <div class="form-group">
+            <label for="stmtToDate">To Date</label>
+            <input type="date" id="stmtToDate" />
+          </div>
+          <div class="form-group">
+            <label for="stmtPaidBy">Paid By</label>
+            <select id="stmtPaidBy">
+              <option value="all">All Staff</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="stmtType">Type</label>
+            <select id="stmtType">
+              <option value="all">All Types</option>
+              <option value="Sale">Sale</option>
+              <option value="Purchase">Purchase</option>
+              <option value="Expense">Expense</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="staff-breakdown" id="staffBreakdownBar"></div>
+
+        <div class="table-scroll">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>Txn ID</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Item / Category</th>
+                <th>Notes</th>
+                <th>Paid By</th>
+                <th>Status</th>
+                <th>Amount</th>
+                <th>Balance</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="statementBody">
+              <tr><td colspan="10">No transactions yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="staff-box staff-orders">
+        <h3>Recent Orders</h3>
+        <div class="table-scroll">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Payment</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="staffOrdersBody">
+              <tr><td colspan="6">No orders yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="hero">
     <span class="badge">Handcrafted in Small Batches • Kathmandu</span>
-    <h1>Authentic Newari Yomari, Homemade Achar &amp; Aromatic Masalas</h1>
+    <h1>Authentic Newari Yomari &amp; Homemade Achar</h1>
     <p>
-      Prepared from family recipes by three sisters—steamed to order, cured in mustard oil, and ground for everyday kitchens.
+      Prepared from family recipes by three sisters—steamed to order and cured in mustard oil for everyday tables.
     </p>
 
     <div class="filters" id="categoryFilters">
       <button class="filter-btn active" data-category="all" type="button">All Specialties</button>
       <button class="filter-btn" data-category="Yomari" type="button">Fresh Yomari</button>
       <button class="filter-btn" data-category="Achar" type="button">Signature Achar</button>
-      <button class="filter-btn" data-category="Masala" type="button">House Masalas</button>
     </div>
   </section>
 
@@ -49,7 +245,7 @@
 
   <footer>
     <p><strong>TRIRAS — Three Sisters • Newari Flavours</strong></p>
-    <p>Fresh Yomari • Buff, Chicken, Mixed, Methi &amp; Dalley Achar • Traditional Masalas</p>
+    <p>Fresh Yomari • Buff, Chicken, Mixed, Methi &amp; Dalley Achar</p>
   </footer>
 
   <!-- Cart Drawer -->
@@ -83,7 +279,7 @@
             <label for="custAddress">Delivery Address / Notes</label>
             <input type="text" id="custAddress" required placeholder="Area / Landmark" />
           </div>
-          <button type="submit" class="btn btn-primary btn-block">Place Order</button>
+          <button type="submit" class="btn btn-primary btn-block" id="placeOrderBtn">Place Order</button>
         </form>
       </div>
     </div>
@@ -97,18 +293,78 @@
         <button class="btn btn-outline btn-sm" id="closeLoginBtn" type="button">✕</button>
       </div>
       <p class="modal-subtitle">
-        Sign in to manage inventory, pending balances, and raw stock purchases.
+        Sign in to manage inventory, orders, and daily purchases or sales.
       </p>
       <form id="loginForm">
         <div class="form-group">
-          <label for="loginUser">Username or Email</label>
+          <label for="loginUser">Username</label>
           <input type="text" id="loginUser" required placeholder="admin" />
         </div>
         <div class="form-group">
           <label for="loginPass">PIN / Password</label>
-          <input type="password" id="loginPass" required placeholder="••••••••" />
+          <input type="password" id="loginPass" required placeholder="••••" />
         </div>
-        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Generic Add / Edit Product Modal -->
+  <div class="overlay" id="productModal">
+    <div class="modal modal-wide">
+      <div class="panel-header">
+        <h2 id="productModalTitle">Add New Product</h2>
+        <button class="btn btn-outline btn-sm" id="closeProductModalBtn" type="button">✕</button>
+      </div>
+      <p class="modal-subtitle" id="productModalSub">
+        Enter product details below to save directly to Google Sheets.
+      </p>
+      <form id="productForm">
+        <input type="hidden" id="prodEditId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prodName">Product Name</label>
+            <input type="text" id="prodName" required placeholder="e.g. Timur Ko Chhop" />
+          </div>
+          <div class="form-group">
+            <label for="prodCategory">Category</label>
+            <select id="prodCategory" required>
+              <option value="Achar">Achar</option>
+              <option value="Yomari">Yomari</option>
+              <option value="Yomari">Masala</option>
+              <option value="Yomari">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prodUnit">Unit / Pack Size</label>
+            <input type="text" id="prodUnit" required placeholder="e.g. 400g Jar or Set of 4 pcs" />
+          </div>
+          <div class="form-group">
+            <label for="prodPrice">Price (Rs.)</label>
+            <input type="number" id="prodPrice" min="1" step="1" required placeholder="450" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prodStock">Current Stock</label>
+            <input type="number" id="prodStock" min="0" step="1" required value="10" />
+          </div>
+          <div class="form-group">
+            <label for="prodReorder">Low Stock Alert At</label>
+            <input type="number" id="prodReorder" min="0" step="1" required value="4" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="prodImage">Image Path</label>
+          <input type="text" id="prodImage" value="img/products/achar-mixed-veg.jpg" />
+        </div>
+        <div class="form-group">
+          <label for="prodDesc">Description</label>
+          <input type="text" id="prodDesc" placeholder="Short description shown on the product card" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="prodSubmitBtn">Save Product</button>
       </form>
     </div>
   </div>
